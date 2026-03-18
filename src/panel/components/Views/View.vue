@@ -25,6 +25,7 @@
 export const props = {
 	props: {
 		data: [Object, Array],
+		paginationLimit: Number,
 		stats: [Boolean, Array],
 		tab: String,
 		tabs: Array,

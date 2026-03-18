@@ -24,6 +24,7 @@ class View
 
 		// props for minimal Panel view
 		$props = [
+			'paginationLimit' => max(1, (int)$retour->option('paginationLimit', 20)),
 			'timespan' => $timespan,
 			'tab'      => $tab,
 			'tabs'     => [

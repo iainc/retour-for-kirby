@@ -80,7 +80,7 @@ export default {
 			sortDirection: "asc",
 			pagination: {
 				page: 1,
-				limit: 20,
+				limit: this.paginationLimit || 20,
 			},
 		};
 	},

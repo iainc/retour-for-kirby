@@ -30,6 +30,10 @@ The following config options are available:
   // Default: false
   'sparse' => false,
 
+  // Number of redirects/failures shown per page in the Panel tables
+  // Default: 20
+  'paginationLimit' => 100,
+
   // Absolut path for location of database
   // Default: $kirby->root('logs) + /retour/log.sqlite
   'database' => ...,
