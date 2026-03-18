@@ -4,6 +4,7 @@ namespace Kirby\Retour;
 
 use Kirby\Data\Data;
 use Kirby\Exception\LogicException;
+use Kirby\Filesystem\Dir;
 use Throwable;
 
 /**
@@ -44,7 +45,7 @@ class Config
 	{
 		try {
 			$file = $this->file();
-			return $this->data = Data::read($file);
+			return $this->data = $this->readFile($file);
 		} catch (Throwable) {
 			return $this->data = [];
 		}
@@ -54,6 +55,7 @@ class Config
 		string|array $key,
 		mixed $value = null
 	): array {
+		$file = $this->file();
 		$data = $this->data;
 
 		if (is_array($key) === true) {
@@ -62,12 +64,34 @@ class Config
 			$data[$key] = $value;
 		}
 
-		if (Data::write($this->file(), $data) === true) {
+		Dir::make(dirname($file), true);
+
+		if ($this->writeFile($file, $data) === true) {
 			return $this->data = $data;
 		}
 
 		// @codeCoverageIgnoreStart
 		throw new LogicException('Retour: writing config file failed');
 		// @codeCoverageIgnoreEnd
+	}
+
+	protected function readFile(string $file): array
+	{
+		$reader = $this->retour->option('reader');
+		if (is_callable($reader) === true) {
+			return $reader($file);
+		}
+
+		return Data::read($file);
+	}
+
+	protected function writeFile(string $file, array $data): bool
+	{
+		$writer = $this->retour->option('writer');
+		if (is_callable($writer) === true) {
+			return $writer($file, $data) === true;
+		}
+
+		return Data::write($file, $data);
 	}
 }

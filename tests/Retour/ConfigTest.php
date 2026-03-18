@@ -61,4 +61,87 @@ class ConfigTest extends TestCase
 		$this->assertSame(['foo' => 'new'], $data);
 		$this->assertSame(['foo' => 'new'], $config->data());
 	}
+
+	public function testWriteCreatesNestedConfigDirectory(): void
+	{
+		$app = $this->kirby->clone([
+			'options' => [
+				'distantnative.retour.config' => $file = __DIR__ . '/tmp/content/_retour/redirects.yaml'
+			]
+		]);
+		$config = Retour::instance($app)->config();
+
+		$data = $config->write([
+			'redirects' => [
+				[
+					'from'   => 'about',
+					'to'     => '/',
+					'status' => 301
+				]
+			]
+		]);
+
+		$this->assertSame('about', $data['redirects'][0]['from']);
+		$this->assertFileExists($file);
+	}
+
+	public function testReadUsesCustomReader(): void
+	{
+		$expected = [
+			'redirects' => [
+				[
+					'from'   => 'about',
+					'to'     => '/',
+					'status' => 301
+				]
+			]
+		];
+
+		$app = $this->kirby->clone([
+			'options' => [
+				'distantnative.retour.config' => $file = __DIR__ . '/tmp/redirects.yaml',
+				'distantnative.retour.reader' => function (string $actualFile) use ($expected, &$file): array {
+					ConfigTest::assertSame($file, $actualFile);
+					return $expected;
+				}
+			]
+		]);
+
+		$config = Retour::instance($app)->config();
+		$this->assertSame($expected, $config->data());
+	}
+
+	public function testWriteUsesCustomWriter(): void
+	{
+		$captured = [];
+
+		$app = $this->kirby->clone([
+			'options' => [
+				'distantnative.retour.config' => $file = __DIR__ . '/tmp/redirects.yaml',
+				'distantnative.retour.writer' => function (string $actualFile, array $data) use (&$captured, &$file): bool {
+					$captured = [
+						'file' => $actualFile,
+						'data' => $data
+					];
+					file_put_contents($actualFile, json_encode($data));
+					return true;
+				}
+			]
+		]);
+
+		$config = Retour::instance($app)->config();
+		$data = $config->write([
+			'redirects' => [
+				[
+					'from'   => 'about',
+					'to'     => '/',
+					'status' => 301
+				]
+			]
+		]);
+
+		$this->assertSame($file, $captured['file']);
+		$this->assertSame($data, $captured['data']);
+		$this->assertFileExists($file);
+	}
 }
