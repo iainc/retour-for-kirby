@@ -139,9 +139,14 @@ class Redirect extends Obj
 		return (int)$this->status;
 	}
 
+	protected function sparse(): bool
+	{
+		return Retour::instance()->option('sparse', false) === true;
+	}
+
 	public function toArray(): array
 	{
-		return [
+		$data = [
 			'from'     => $this->from(),
 			'to'       => $this->to(),
 			'status'   => $this->status(),
@@ -150,6 +155,26 @@ class Redirect extends Obj
 			'creator'  => $this->creator(),
 			'modifier' => $this->modifier(),
 		];
+
+		if ($this->sparse() !== true) {
+			return $data;
+		}
+
+		return array_filter($data, function ($value, string $key): bool {
+			if ($value === null) {
+				return false;
+			}
+
+			if ($key === 'priority' && $value === false) {
+				return false;
+			}
+
+			if ($key === 'comment' && trim((string)$value) === '') {
+				return false;
+			}
+
+			return true;
+		}, ARRAY_FILTER_USE_BOTH);
 	}
 
 	/**

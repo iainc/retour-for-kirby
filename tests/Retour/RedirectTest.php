@@ -170,6 +170,30 @@ class RedirectTest extends TestCase
 		$this->assertSame($expected, $redirect->toArray());
 	}
 
+	public function testToArrayUsesSparseFormatWhenEnabled(): void
+	{
+		$app = $this->kirby->clone([
+			'options' => [
+				'distantnative.retour.sparse' => true
+			]
+		]);
+
+		Retour::instance($app);
+
+		$redirect = new Redirect([
+			'from'   => 'foo',
+			'to'     => 'bar',
+			'status' => 'disabled'
+		]);
+
+		$expected = [
+			'from' => 'foo',
+			'to'   => 'bar',
+		];
+
+		$this->assertSame($expected, $redirect->toArray());
+	}
+
 	public function testToPath(): void
 	{
 		$path = Redirect::toPath('foo');

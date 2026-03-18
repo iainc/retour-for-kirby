@@ -51,6 +51,27 @@ class RedirectsTest extends TestCase
 			]
 		];
 	}
+
+	protected function expectedSparse(): array
+	{
+		return [
+			[
+				'from'   => 'foo',
+				'to'     => 'bar',
+				'status' => 307,
+			],
+			[
+				'from'     => 'homer',
+				'to'       => 'simpson',
+				'priority' => true,
+			],
+			[
+				'from'   => 'berlin',
+				'to'     => 'caracas',
+				'status' => 200,
+			]
+		];
+	}
 	public function testCreate(): void
 	{
 		$redirects = Retour::instance()->redirects();
@@ -146,6 +167,21 @@ class RedirectsTest extends TestCase
 		$retour    = Retour::instance();
 		$redirects = Redirects::factory($retour, $this->data());
 		$expected  = $this->expected();
+
+		$this->assertSame($expected, $redirects->toArray());
+	}
+
+	public function testToArrayUsesSparseFormatWhenEnabled(): void
+	{
+		$app = $this->kirby->clone([
+			'options' => [
+				'distantnative.retour.sparse' => true
+			]
+		]);
+
+		$retour    = Retour::instance($app);
+		$redirects = Redirects::factory($retour, $this->data());
+		$expected  = $this->expectedSparse();
 
 		$this->assertSame($expected, $redirects->toArray());
 	}

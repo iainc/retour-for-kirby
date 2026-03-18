@@ -22,6 +22,10 @@ The following config options are available:
   // (allows for yml and json files/formats)
   'config' => ...,
 
+  // En-/disable sparse redirect config entries when saving
+  // Default: false
+  'sparse' => false,
+
   // Absolut path for location of database
   // Default: $kirby->root('logs) + /retour/log.sqlite
   'database' => ...,
