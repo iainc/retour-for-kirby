@@ -139,6 +139,11 @@ class Redirect extends Obj
 		return (int)$this->status;
 	}
 
+	protected function audit(): bool
+	{
+		return Retour::instance()->option('audit', true) === true;
+	}
+
 	protected function sparse(): bool
 	{
 		return Retour::instance()->option('sparse', false) === true;
@@ -152,15 +157,18 @@ class Redirect extends Obj
 			'status'   => $this->status(),
 			'priority' => $this->priority(),
 			'comment'  => $this->comment(),
-			'creator'  => $this->creator(),
-			'modifier' => $this->modifier(),
 		];
+
+		if ($this->audit() === true) {
+			$data['creator'] = $this->creator();
+			$data['modifier'] = $this->modifier();
+		}
 
 		if ($this->sparse() !== true) {
 			return $data;
 		}
 
-		return array_filter($data, function ($value, string $key): bool {
+		$data = array_filter($data, function ($value, string $key): bool {
 			if ($value === null) {
 				return false;
 			}
@@ -175,6 +183,8 @@ class Redirect extends Obj
 
 			return true;
 		}, ARRAY_FILTER_USE_BOTH);
+
+		return $data;
 	}
 
 	/**

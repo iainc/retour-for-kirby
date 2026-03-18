@@ -10,6 +10,11 @@ use Kirby\Toolkit\I18n;
 
 class RedirectCreateDrawer
 {
+	protected function audit(): bool
+	{
+		return Retour::instance()->option('audit', true) === true;
+	}
+
 	protected function data(): array
 	{
 		return $this->kirby()->request()->get([
@@ -68,16 +73,19 @@ class RedirectCreateDrawer
 				'icon'     => 'chat',
 				'buttons'  => false,
 				'help'     => I18n::translate('retour.redirects.comment.help')
-			],
-			'creator' => [
+			]
+		];
+
+		if ($this->audit() === true) {
+			$fields['creator'] = [
 				'type'     => 'users',
 				'label'    => I18n::translate('retour.redirects.creator'),
 				'empty'    => I18n::translate('retour.redirects.creator.empty'),
 				'disabled' => true,
-			]
-		];
+			];
+		}
 
-		if ($this instanceof RedirectEditDrawer) {
+		if ($this instanceof RedirectEditDrawer && $this->audit() === true) {
 			$fields['modifier'] = [
 				'type'     => 'users',
 				'label'    => I18n::translate('retour.redirects.modifier'),
@@ -115,10 +123,13 @@ class RedirectCreateDrawer
 	public function submit(): bool|array
 	{
 		$redirects = $this->redirects();
-		$redirects->create([
-			...$this->data(),
-			'creator' => $this->kirby()->user()?->email(),
-		]);
+		$data      = $this->data();
+
+		if ($this->audit() === true) {
+			$data['creator'] = $this->kirby()->user()?->email();
+		}
+
+		$redirects->create($data);
 		$redirects->save();
 		return true;
 	}
@@ -130,9 +141,14 @@ class RedirectCreateDrawer
 
 	protected function value(): array
 	{
-		return [
-			'creator' => [$this->kirby()->user()?->panel()->pickerData()],
-			'status'  => Retour::instance()->option('status')
+		$value = [
+			'status' => Retour::instance()->option('status')
 		];
+
+		if ($this->audit() === true) {
+			$value['creator'] = [$this->kirby()->user()?->panel()->pickerData()];
+		}
+
+		return $value;
 	}
 }

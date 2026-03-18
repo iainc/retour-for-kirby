@@ -194,6 +194,92 @@ class RedirectTest extends TestCase
 		$this->assertSame($expected, $redirect->toArray());
 	}
 
+	public function testToArrayKeepsNonDefaultAuditFields(): void
+	{
+		$redirect = new Redirect([
+			'from'     => 'foo',
+			'to'       => 'bar',
+			'status'   => 301,
+			'priority' => true,
+			'comment'  => 'manual redirect',
+			'creator'  => 'anton@example.com',
+			'modifier' => 'editor@example.com',
+		]);
+
+		$expected = [
+			'from'     => 'foo',
+			'to'       => 'bar',
+			'status'   => 301,
+			'priority' => true,
+			'comment'  => 'manual redirect',
+			'creator'  => 'anton@example.com',
+			'modifier' => 'editor@example.com',
+		];
+
+		$this->assertSame($expected, $redirect->toArray());
+	}
+
+	public function testToArrayUsesSparseFormatWithAuditDisabled(): void
+	{
+		$app = $this->kirby->clone([
+			'options' => [
+				'distantnative.retour.audit' => false,
+				'distantnative.retour.sparse' => true
+			]
+		]);
+
+		Retour::instance($app);
+
+		$redirect = new Redirect([
+			'from'     => 'foo',
+			'to'       => 'bar',
+			'status'   => 301,
+			'priority' => false,
+			'comment'  => '',
+			'creator'  => 'anton@example.com',
+			'modifier' => 'editor@example.com',
+		]);
+
+		$expected = [
+			'from'   => 'foo',
+			'to'     => 'bar',
+			'status' => 301,
+		];
+
+		$this->assertSame($expected, $redirect->toArray());
+	}
+
+	public function testToArraySkipsAuditFieldsWhenAuditIsDisabled(): void
+	{
+		$app = $this->kirby->clone([
+			'options' => [
+				'distantnative.retour.audit' => false
+			]
+		]);
+
+		Retour::instance($app);
+
+		$redirect = new Redirect([
+			'from'     => 'foo',
+			'to'       => 'bar',
+			'status'   => 301,
+			'priority' => true,
+			'comment'  => 'manual redirect',
+			'creator'  => 'anton@example.com',
+			'modifier' => 'editor@example.com',
+		]);
+
+		$expected = [
+			'from'     => 'foo',
+			'to'       => 'bar',
+			'status'   => 301,
+			'priority' => true,
+			'comment'  => 'manual redirect',
+		];
+
+		$this->assertSame($expected, $redirect->toArray());
+	}
+
 	public function testToPath(): void
 	{
 		$path = Redirect::toPath('foo');

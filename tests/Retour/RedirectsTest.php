@@ -144,13 +144,8 @@ class RedirectsTest extends TestCase
 		$this->assertFalse(F::exists($file));
 
 		$new = [
-			'from'     => 'auckland',
-			'to'       => 'squamish',
-			'status'   => null,
-			'priority' => false,
-			'comment'  => null,
-			'creator'  => null,
-			'modifier' => null,
+			'from' => 'auckland',
+			'to'   => 'squamish',
 		];
 		$redirect = new Redirect($new);
 		$redirects = $redirects->prepend($redirect);

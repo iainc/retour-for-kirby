@@ -22,6 +22,10 @@ The following config options are available:
   // (allows for yml and json files/formats)
   'config' => ...,
 
+  // En-/disable redirect creator/modifier auditing in config and Panel
+  // Default: true
+  'audit' => true,
+
   // En-/disable sparse redirect config entries when saving
   // Default: false
   'sparse' => false,

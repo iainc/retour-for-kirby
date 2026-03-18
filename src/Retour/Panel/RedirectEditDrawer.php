@@ -52,11 +52,11 @@ class RedirectEditDrawer extends RedirectCreateDrawer
 	{
 		$redirects = $this->redirects();
 		$data      = $this->data();
-		$redirect  = new Redirect([
-			...$data,
-			'creator'  => $this->redirect()->creator(),
-			'modifier' => $this->kirby()->user()?->email(),
-		]);
+		if ($this->audit() === true) {
+			$data['creator'] = $this->redirect()->creator();
+			$data['modifier'] = $this->kirby()->user()?->email();
+		}
+		$redirect  = new Redirect($data);
 
 		$redirects->set($this->id, $redirect);
 		$redirects->save();
@@ -76,17 +76,21 @@ class RedirectEditDrawer extends RedirectCreateDrawer
 
 	protected function value(): array
 	{
-		$creator  = $this->userField('creator');
+		$value = $this->redirect()->toArray();
+		if ($this->audit() !== true) {
+			return $value;
+		}
+
+		$creator = $this->userField('creator');
 		$modifier = $this->userField('modifier');
 
 		if ($modifier === []) {
 			$modifier = $creator;
 		}
 
-		return [
-			...$this->redirect()->toArray(),
-			'creator'  => $creator,
-			'modifier' => $modifier,
-		];
+		$value['creator'] = $creator;
+		$value['modifier'] = $modifier;
+
+		return $value;
 	}
 }

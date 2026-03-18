@@ -18,10 +18,11 @@ class FailureResolveDrawer extends RedirectCreateDrawer
 		$redirects = $this->redirects();
 		$input     = $this->data();
 
-		$redirects->create([
-			'creator' => $this->kirby()->user()?->email(),
-			...$input
-		]);
+		if ($this->audit() === true) {
+			$input['creator'] = $this->kirby()->user()?->email();
+		}
+
+		$redirects->create($input);
 
 		$redirects->save();
 
